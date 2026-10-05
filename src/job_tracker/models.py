@@ -1,0 +1,10 @@
+from dataclasses import dataclass
+from datetime import date
+
+
+@dataclass
+class JobApplication:
+    company: str
+    role: str
+    application_date: date
+    status: str = "Applied"
