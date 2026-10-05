@@ -21,6 +21,18 @@ class JobTracker:
     def get_applications(self) -> list[JobApplication]:
         return self.applications
 
+    def get_applications_by_status(self, status: str) -> list[JobApplication]:
+        return [application for application in self.applications if application.status == status]
+
+    def search_applications(self, search_term: str) -> list[JobApplication]:
+        search_term = search_term.lower()
+
+        return [
+            application
+            for application in self.applications
+            if search_term in application.company.lower() or search_term in application.role.lower()
+        ]
+
     def update_status(self, application_number: int, status: str) -> None:
         if application_number < 1 or application_number > len(self.applications):
             raise ValueError("Invalid application number.")

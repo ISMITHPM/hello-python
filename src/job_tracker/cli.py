@@ -88,6 +88,81 @@ def update_status(tracker: JobTracker) -> None:
     print("Application status updated.")
 
 
+def filter_applications(tracker: JobTracker) -> None:
+    statuses = ["Applied", "Interview", "Offer", "Rejected"]
+
+    print("\nFilter by status:")
+
+    for index, status in enumerate(statuses, start=1):
+        print(f"{index}. {status}")
+
+    print("5. All")
+
+    choice = input("Choose a status: ")
+
+    if choice == "5":
+        list_applications(tracker)
+        return
+
+    try:
+        status_number = int(choice)
+    except ValueError:
+        print("Please enter a valid number.")
+        return
+
+    if status_number < 1 or status_number > 4:
+        print("Invalid status.")
+        return
+
+    applications = tracker.get_applications_by_status(statuses[status_number - 1])
+
+    if not applications:
+        print("No applications found with that status.")
+        return
+
+    today = date.today()
+
+    for number, application in enumerate(applications, start=1):
+        days = calculate_days_since_application(
+            application.application_date,
+            today,
+        )
+
+        print(
+            f"{number}. {application.company} - "
+            f"{application.role} - {application.status} - "
+            f"{days} days ago"
+        )
+
+
+def search_applications(tracker: JobTracker) -> None:
+    search_term = input("Search company or role: ").strip()
+
+    if not search_term:
+        print("Please enter a search term.")
+        return
+
+    applications = tracker.search_applications(search_term)
+
+    if not applications:
+        print("No matching applications found.")
+        return
+
+    today = date.today()
+
+    for number, application in enumerate(applications, start=1):
+        days = calculate_days_since_application(
+            application.application_date,
+            today,
+        )
+
+        print(
+            f"{number}. {application.company} - "
+            f"{application.role} - {application.status} - "
+            f"{days} days ago"
+        )
+
+
 def run() -> None:
     filename = Path("applications.json")
     tracker = JobTracker(filename)
@@ -97,7 +172,9 @@ def run() -> None:
         print("1. Add application")
         print("2. List applications")
         print("3. Update application status")
-        print("4. Exit")
+        print("4. Filter applications")
+        print("5. Search applications")
+        print("6. Exit")
 
         choice = input("Choose an option: ")
 
@@ -108,6 +185,10 @@ def run() -> None:
         elif choice == "3":
             update_status(tracker)
         elif choice == "4":
+            filter_applications(tracker)
+        elif choice == "5":
+            search_applications(tracker)
+        elif choice == "6":
             print("Goodbye!")
             break
         else:

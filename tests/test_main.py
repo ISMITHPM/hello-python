@@ -102,3 +102,85 @@ def test_application_default_status():
     )
 
     assert application.status == "Applied"
+
+
+def test_get_applications_by_status():
+    tracker = JobTracker()
+
+    applied = JobApplication(
+        company="Company A",
+        role="Project Manager",
+        application_date=date(2026, 10, 1),
+        status="Applied",
+    )
+
+    interview = JobApplication(
+        company="Company B",
+        role="Business Analyst",
+        application_date=date(2026, 10, 2),
+        status="Interview",
+    )
+
+    tracker.add_application(applied)
+    tracker.add_application(interview)
+
+    applications = tracker.get_applications_by_status("Interview")
+
+    assert len(applications) == 1
+    assert applications[0] == interview
+
+
+def test_get_applications_by_status_returns_empty_when_no_match():
+    tracker = JobTracker()
+
+    application = JobApplication(
+        company="Company A",
+        role="Project Manager",
+        application_date=date(2026, 10, 1),
+        status="Applied",
+    )
+
+    tracker.add_application(application)
+
+    applications = tracker.get_applications_by_status("Offer")
+
+    assert applications == []
+
+
+def test_search_applications_by_company_or_role():
+    tracker = JobTracker()
+
+    application_one = JobApplication(
+        company="Acme Consulting",
+        role="Senior Project Manager",
+        application_date=date(2026, 10, 1),
+    )
+
+    application_two = JobApplication(
+        company="Example Financial",
+        role="Business Analyst",
+        application_date=date(2026, 10, 2),
+    )
+
+    tracker.add_application(application_one)
+    tracker.add_application(application_two)
+
+    results = tracker.search_applications("project")
+
+    assert results == [application_one]
+
+
+def test_search_applications_is_case_insensitive():
+    tracker = JobTracker()
+
+    application = JobApplication(
+        company="Acme Consulting",
+        role="Senior Project Manager",
+        application_date=date(2026, 10, 1),
+    )
+
+    tracker.add_application(application)
+
+    results = tracker.search_applications("ACME")
+
+    assert results == [application]
