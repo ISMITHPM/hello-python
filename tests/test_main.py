@@ -219,3 +219,54 @@ def test_follow_up_date_can_be_empty(tmp_path):
 
     assert len(applications) == 1
     assert applications[0].follow_up_date is None
+
+
+def test_get_follow_ups_due_includes_overdue_applications():
+    tracker = JobTracker()
+
+    application = JobApplication(
+        company="Example Company",
+        role="Senior Project Manager",
+        application_date=date(2026, 10, 1),
+        follow_up_date=date(2026, 10, 5),
+    )
+
+    tracker.add_application(application)
+
+    results = tracker.get_follow_ups_due(date(2026, 10, 6))
+
+    assert results == [application]
+
+
+def test_get_follow_ups_due_includes_today():
+    tracker = JobTracker()
+
+    application = JobApplication(
+        company="Example Company",
+        role="Business Analyst",
+        application_date=date(2026, 10, 1),
+        follow_up_date=date(2026, 10, 6),
+    )
+
+    tracker.add_application(application)
+
+    results = tracker.get_follow_ups_due(date(2026, 10, 6))
+
+    assert results == [application]
+
+
+def test_get_follow_ups_due_excludes_future_applications():
+    tracker = JobTracker()
+
+    application = JobApplication(
+        company="Example Company",
+        role="Project Manager",
+        application_date=date(2026, 10, 1),
+        follow_up_date=date(2026, 10, 10),
+    )
+
+    tracker.add_application(application)
+
+    results = tracker.get_follow_ups_due(date(2026, 10, 6))
+
+    assert results == []

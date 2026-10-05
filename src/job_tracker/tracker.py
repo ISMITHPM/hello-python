@@ -1,3 +1,4 @@
+from datetime import date
 from pathlib import Path
 
 from .models import JobApplication
@@ -31,6 +32,13 @@ class JobTracker:
             application
             for application in self.applications
             if search_term in application.company.lower() or search_term in application.role.lower()
+        ]
+
+    def get_follow_ups_due(self, current_date: date) -> list[JobApplication]:
+        return [
+            application
+            for application in self.applications
+            if application.follow_up_date is not None and application.follow_up_date <= current_date
         ]
 
     def update_status(self, application_number: int, status: str) -> None:

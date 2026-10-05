@@ -181,6 +181,31 @@ def search_applications(tracker: JobTracker) -> None:
         )
 
 
+def show_follow_ups_due(tracker: JobTracker) -> None:
+    applications = tracker.get_follow_ups_due(date.today())
+
+    if not applications:
+        print("No follow-ups are due.")
+        return
+
+    print("\nFollow-ups due:")
+
+    today = date.today()
+
+    for number, application in enumerate(applications, start=1):
+        days = calculate_days_since_application(
+            application.application_date,
+            today,
+        )
+
+        print(
+            f"{number}. {application.company} - "
+            f"{application.role} - {application.status} - "
+            f"Follow up: {application.follow_up_date} - "
+            f"{days} days since application"
+        )
+
+
 def run() -> None:
     filename = Path("applications.json")
     tracker = JobTracker(filename)
@@ -192,7 +217,8 @@ def run() -> None:
         print("3. Update application status")
         print("4. Filter applications")
         print("5. Search applications")
-        print("6. Exit")
+        print("6. Follow-ups due")
+        print("7. Exit")
 
         choice = input("Choose an option: ")
 
@@ -207,6 +233,8 @@ def run() -> None:
         elif choice == "5":
             search_applications(tracker)
         elif choice == "6":
+            show_follow_ups_due(tracker)
+        elif choice == "7":
             print("Goodbye!")
             break
         else:
