@@ -8,3 +8,4 @@ class JobApplication:
     role: str
     application_date: date
     status: str = "Applied"
+    follow_up_date: date | None = None

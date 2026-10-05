@@ -12,6 +12,11 @@ def save_applications(applications: list[JobApplication], filename: Path) -> Non
             "role": application.role,
             "application_date": application.application_date.isoformat(),
             "status": application.status,
+            "follow_up_date": (
+                application.follow_up_date.isoformat()
+                if application.follow_up_date is not None
+                else None
+            ),
         }
         for application in applications
     ]
@@ -31,6 +36,9 @@ def load_applications(filename: Path) -> list[JobApplication]:
             role=item["role"],
             application_date=date.fromisoformat(item["application_date"]),
             status=item.get("status", "Applied"),
+            follow_up_date=(
+                date.fromisoformat(item["follow_up_date"]) if item.get("follow_up_date") else None
+            ),
         )
         for item in data
     ]

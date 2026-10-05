@@ -184,3 +184,38 @@ def test_search_applications_is_case_insensitive():
     results = tracker.search_applications("ACME")
 
     assert results == [application]
+
+
+def test_follow_up_date_is_persisted(tmp_path):
+    application = JobApplication(
+        company="Example Company",
+        role="Senior Project Manager",
+        application_date=date(2026, 10, 6),
+        follow_up_date=date(2026, 10, 13),
+    )
+
+    filename = tmp_path / "applications.json"
+
+    save_applications([application], filename)
+
+    applications = load_applications(filename)
+
+    assert len(applications) == 1
+    assert applications[0].follow_up_date == date(2026, 10, 13)
+
+
+def test_follow_up_date_can_be_empty(tmp_path):
+    application = JobApplication(
+        company="Example Company",
+        role="Business Analyst",
+        application_date=date(2026, 10, 6),
+    )
+
+    filename = tmp_path / "applications.json"
+
+    save_applications([application], filename)
+
+    applications = load_applications(filename)
+
+    assert len(applications) == 1
+    assert applications[0].follow_up_date is None

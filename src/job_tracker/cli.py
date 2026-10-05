@@ -10,10 +10,22 @@ def add_application(tracker: JobTracker) -> None:
     company = input("Company: ")
     role = input("Role: ")
 
+    follow_up_input = input("Follow-up date (YYYY-MM-DD, or press Enter to skip): ").strip()
+
+    follow_up_date = None
+
+    if follow_up_input:
+        try:
+            follow_up_date = date.fromisoformat(follow_up_input)
+        except ValueError:
+            print("Invalid date. Application not added.")
+            return
+
     application = JobApplication(
         company=company,
         role=role,
         application_date=date.today(),
+        follow_up_date=follow_up_date,
     )
 
     tracker.add_application(application)
@@ -36,11 +48,17 @@ def list_applications(tracker: JobTracker) -> None:
             today,
         )
 
-        print(
-            f"{number}. {application.company} - "
-            f"{application.role} - {application.status} - "
-            f"{days} days ago"
-        )
+    follow_up = (
+        application.follow_up_date.isoformat()
+        if application.follow_up_date is not None
+        else "No follow-up date"
+    )
+
+    print(
+        f"{number}. {application.company} - "
+        f"{application.role} - {application.status} - "
+        f"{days} days ago - Follow up: {follow_up}"
+    )
 
 
 def update_status(tracker: JobTracker) -> None:
