@@ -144,6 +144,63 @@ def update_status(tracker: JobTracker) -> None:
     print("Application status updated.")
 
 
+def edit_application(tracker: JobTracker) -> None:
+    applications = tracker.get_applications()
+
+    if not applications:
+        print("No applications found.")
+        return
+
+    list_applications(tracker)
+
+    number = get_application_number(
+        "Enter application number to edit: ",
+        len(applications),
+    )
+
+    if number is None:
+        return
+
+    application = applications[number - 1]
+
+    print("\nPress Enter to keep the current value.")
+
+    company = input(f"Company [{application.company}]: ").strip()
+    new_company = company if company else application.company
+
+    role = input(f"Role [{application.role}]: ").strip()
+    new_role = role if role else application.role
+
+    current_follow_up = (
+        application.follow_up_date.isoformat() if application.follow_up_date is not None else "none"
+    )
+
+    follow_up_input = input(
+        f"Follow-up date [{current_follow_up}] (YYYY-MM-DD, 'none' to clear): "
+    ).strip()
+
+    new_follow_up_date = application.follow_up_date
+
+    if follow_up_input:
+        if follow_up_input.lower() == "none":
+            new_follow_up_date = None
+        else:
+            try:
+                new_follow_up_date = date.fromisoformat(follow_up_input)
+            except ValueError:
+                print("Invalid date. Application not updated.")
+                return
+
+    tracker.update_application(
+        number,
+        new_company,
+        new_role,
+        new_follow_up_date,
+    )
+
+    print("Application updated.")
+
+
 def filter_applications(tracker: JobTracker) -> None:
     statuses = ["Applied", "Interview", "Offer", "Rejected"]
 
@@ -279,14 +336,15 @@ def run() -> None:
         print("  1. Add application")
         print("  2. List applications")
         print("  3. Update application status")
-        print("  4. Filter applications")
-        print("  5. Search applications")
+        print("  4. Edit application")
+        print("  5. Filter applications")
+        print("  6. Search applications")
 
         print("\nFollow-ups")
-        print("  6. Follow-ups due")
+        print("  7. Follow-ups due")
 
         print("\nReports")
-        print("  7. Dashboard")
+        print("  8. Dashboard")
 
         print("\n  0. Exit")
 
@@ -301,18 +359,20 @@ def run() -> None:
         elif choice == "3":
             update_status(tracker)
         elif choice == "4":
-            filter_applications(tracker)
+            edit_application(tracker)
         elif choice == "5":
-            search_applications(tracker)
+            filter_applications(tracker)
         elif choice == "6":
-            show_follow_ups_due(tracker)
+            search_applications(tracker)
         elif choice == "7":
+            show_follow_ups_due(tracker)
+        elif choice == "8":
             show_dashboard(tracker)
         elif choice == "0":
             print("Goodbye!")
             break
         else:
-            print("Invalid option. Please choose 0-7.")
+            print("Invalid option. Please choose 0-8.")
 
 
 if __name__ == "__main__":

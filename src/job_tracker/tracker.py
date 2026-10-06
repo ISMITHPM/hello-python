@@ -63,3 +63,21 @@ class JobTracker:
 
         if self.filename is not None:
             save_applications(self.applications, self.filename)
+
+    def update_application(
+        self,
+        application_number: int,
+        company: str,
+        role: str,
+        follow_up_date: date | None,
+    ) -> None:
+        if application_number < 1 or application_number > len(self.applications):
+            raise ValueError("Invalid application number.")
+
+        application = self.applications[application_number - 1]
+        application.company = company
+        application.role = role
+        application.follow_up_date = follow_up_date
+
+        if self.filename is not None:
+            save_applications(self.applications, self.filename)

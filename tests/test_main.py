@@ -472,3 +472,81 @@ def test_get_status_choice_rejects_out_of_range(monkeypatch, capsys):
 
     assert get_status_choice(statuses) is None
     assert "between 1 and 4" in capsys.readouterr().out
+
+
+def test_update_application(tmp_path):
+    tracker = JobTracker(tmp_path / "applications.json")
+
+    tracker.add_application(
+        JobApplication(
+            company="Old Company",
+            role="Old Role",
+            application_date=date.today(),
+            follow_up_date=date.today(),
+        )
+    )
+
+    tracker.update_application(
+        1,
+        "New Company",
+        "New Role",
+        None,
+    )
+
+    application = tracker.get_applications()[0]
+
+    assert application.company == "New Company"
+    assert application.role == "New Role"
+    assert application.follow_up_date is None
+
+
+def test_update_application_persists_changes(tmp_path):
+    filename = tmp_path / "applications.json"
+
+    tracker = JobTracker(filename)
+
+    tracker.add_application(
+        JobApplication(
+            company="Old Company",
+            role="Old Role",
+            application_date=date.today(),
+        )
+    )
+
+    tracker.update_application(
+        1,
+        "New Company",
+        "New Role",
+        date.today(),
+    )
+
+    reloaded_tracker = JobTracker(filename)
+    application = reloaded_tracker.get_applications()[0]
+
+    assert application.company == "New Company"
+    assert application.role == "New Role"
+    assert application.follow_up_date == date.today()
+
+
+def test_update_application_rejects_invalid_number(tmp_path):
+    tracker = JobTracker(tmp_path / "applications.json")
+
+    tracker.add_application(
+        JobApplication(
+            company="Company A",
+            role="Project Manager",
+            application_date=date.today(),
+        )
+    )
+
+    try:
+        tracker.update_application(
+            2,
+            "New Company",
+            "New Role",
+            None,
+        )
+    except ValueError as error:
+        assert str(error) == "Invalid application number."
+    else:
+        raise AssertionError("Expected ValueError")
