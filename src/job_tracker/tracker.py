@@ -70,6 +70,7 @@ class JobTracker:
         company: str,
         role: str,
         follow_up_date: date | None,
+        notes: str = "",
     ) -> None:
         if application_number < 1 or application_number > len(self.applications):
             raise ValueError("Invalid application number.")
@@ -78,6 +79,7 @@ class JobTracker:
         application.company = company
         application.role = role
         application.follow_up_date = follow_up_date
+        application.notes = notes
 
         if self.filename is not None:
             save_applications(self.applications, self.filename)

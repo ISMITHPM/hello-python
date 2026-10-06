@@ -550,3 +550,75 @@ def test_update_application_rejects_invalid_number(tmp_path):
         assert str(error) == "Invalid application number."
     else:
         raise AssertionError("Expected ValueError")
+
+
+def test_application_notes_are_saved_and_loaded(tmp_path):
+    filename = tmp_path / "applications.json"
+
+    tracker = JobTracker(filename)
+
+    tracker.add_application(
+        JobApplication(
+            company="Acme Corp",
+            role="Project Manager",
+            application_date=date.today(),
+            notes="Spoke with hiring manager. Follow up next week.",
+        )
+    )
+
+    reloaded_tracker = JobTracker(filename)
+    application = reloaded_tracker.get_applications()[0]
+
+    assert application.notes == "Spoke with hiring manager. Follow up next week."
+
+
+def test_update_application_notes(tmp_path):
+    tracker = JobTracker(tmp_path / "applications.json")
+
+    tracker.add_application(
+        JobApplication(
+            company="Old Company",
+            role="Old Role",
+            application_date=date.today(),
+            notes="Initial notes",
+        )
+    )
+
+    tracker.update_application(
+        1,
+        "New Company",
+        "New Role",
+        None,
+        "Updated notes",
+    )
+
+    application = tracker.get_applications()[0]
+
+    assert application.company == "New Company"
+    assert application.role == "New Role"
+    assert application.notes == "Updated notes"
+
+
+def test_update_application_can_clear_notes(tmp_path):
+    tracker = JobTracker(tmp_path / "applications.json")
+
+    tracker.add_application(
+        JobApplication(
+            company="Company A",
+            role="Project Manager",
+            application_date=date.today(),
+            notes="Notes to remove",
+        )
+    )
+
+    tracker.update_application(
+        1,
+        "Company A",
+        "Project Manager",
+        None,
+        "",
+    )
+
+    application = tracker.get_applications()[0]
+
+    assert application.notes == ""

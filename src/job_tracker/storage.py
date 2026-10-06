@@ -17,6 +17,7 @@ def save_applications(applications: list[JobApplication], filename: Path) -> Non
                 if application.follow_up_date is not None
                 else None
             ),
+            "notes": application.notes,
         }
         for application in applications
     ]
@@ -39,6 +40,7 @@ def load_applications(filename: Path) -> list[JobApplication]:
             follow_up_date=(
                 date.fromisoformat(item["follow_up_date"]) if item.get("follow_up_date") else None
             ),
+            notes=item.get("notes", ""),
         )
         for item in data
     ]

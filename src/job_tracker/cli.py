@@ -73,11 +73,14 @@ def add_application(tracker: JobTracker) -> None:
             print("Invalid date. Application not added.")
             return
 
+    notes = input("Notes (optional): ").strip()
+
     application = JobApplication(
         company=company,
         role=role,
         application_date=date.today(),
         follow_up_date=follow_up_date,
+        notes=notes,
     )
 
     tracker.add_application(application)
@@ -111,6 +114,8 @@ def list_applications(tracker: JobTracker) -> None:
             f"{application.role} - {application.status} - "
             f"{days} days ago - Follow up: {follow_up}"
         )
+        if application.notes:
+            print(f"   Notes: {application.notes}")
 
 
 def update_status(tracker: JobTracker) -> None:
@@ -191,11 +196,24 @@ def edit_application(tracker: JobTracker) -> None:
                 print("Invalid date. Application not updated.")
                 return
 
+    current_notes = application.notes or "none"
+
+    notes_input = input(f"Notes [{current_notes}] (type 'none' to clear): ").strip()
+
+    new_notes = application.notes
+
+    if notes_input:
+        if notes_input.lower() == "none":
+            new_notes = ""
+        else:
+            new_notes = notes_input
+
     tracker.update_application(
         number,
         new_company,
         new_role,
         new_follow_up_date,
+        new_notes,
     )
 
     print("Application updated.")

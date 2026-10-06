@@ -9,3 +9,4 @@ class JobApplication:
     application_date: date
     status: str = "Applied"
     follow_up_date: date | None = None
+    notes: str = ""
