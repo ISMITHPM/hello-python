@@ -1,5 +1,10 @@
-from datetime import date
+from datetime import date, timedelta
 
+from job_tracker.cli import (
+    get_application_number,
+    get_required_input,
+    get_status_choice,
+)
 from job_tracker.main import calculate_days_since_application
 from job_tracker.models import JobApplication
 from job_tracker.storage import load_applications, save_applications
@@ -270,3 +275,200 @@ def test_get_follow_ups_due_excludes_future_applications():
     results = tracker.get_follow_ups_due(date(2026, 10, 6))
 
     assert results == []
+
+
+def test_dashboard_counts_applications_by_status(tmp_path):
+    tracker = JobTracker(tmp_path / "applications.json")
+
+    tracker.add_application(
+        JobApplication(
+            company="Company A",
+            role="Project Manager",
+            application_date=date.today(),
+            status="Applied",
+        )
+    )
+
+    tracker.add_application(
+        JobApplication(
+            company="Company B",
+            role="Business Analyst",
+            application_date=date.today(),
+            status="Interview",
+        )
+    )
+
+    tracker.add_application(
+        JobApplication(
+            company="Company C",
+            role="Solution Architect",
+            application_date=date.today(),
+            status="Offer",
+        )
+    )
+
+    assert len(tracker.get_applications()) == 3
+    assert len(tracker.get_applications_by_status("Applied")) == 1
+    assert len(tracker.get_applications_by_status("Interview")) == 1
+    assert len(tracker.get_applications_by_status("Offer")) == 1
+    assert len(tracker.get_applications_by_status("Rejected")) == 0
+
+
+def test_dashboard_counts_follow_ups_due(tmp_path):
+    tracker = JobTracker(tmp_path / "applications.json")
+
+    tracker.add_application(
+        JobApplication(
+            company="Company A",
+            role="Project Manager",
+            application_date=date.today(),
+            follow_up_date=date.today(),
+        )
+    )
+
+    tracker.add_application(
+        JobApplication(
+            company="Company B",
+            role="Business Analyst",
+            application_date=date.today(),
+            follow_up_date=date.today() + timedelta(days=1),
+        )
+    )
+
+    due = tracker.get_follow_ups_due(date.today())
+
+    assert len(due) == 1
+    assert due[0].company == "Company A"
+
+
+def test_get_status_counts(tmp_path):
+    tracker = JobTracker(tmp_path / "applications.json")
+
+    tracker.add_application(
+        JobApplication(
+            company="Company A",
+            role="Project Manager",
+            application_date=date.today(),
+            status="Applied",
+        )
+    )
+
+    tracker.add_application(
+        JobApplication(
+            company="Company B",
+            role="Business Analyst",
+            application_date=date.today(),
+            status="Interview",
+        )
+    )
+
+    tracker.add_application(
+        JobApplication(
+            company="Company C",
+            role="Solution Architect",
+            application_date=date.today(),
+            status="Interview",
+        )
+    )
+
+    counts = tracker.get_status_counts()
+
+    assert counts == {
+        "Applied": 1,
+        "Interview": 2,
+        "Offer": 0,
+        "Rejected": 0,
+    }
+
+
+def test_get_dashboard_summary(tmp_path):
+    tracker = JobTracker(tmp_path / "applications.json")
+
+    tracker.add_application(
+        JobApplication(
+            company="Company A",
+            role="Project Manager",
+            application_date=date.today(),
+            status="Applied",
+            follow_up_date=date.today(),
+        )
+    )
+
+    tracker.add_application(
+        JobApplication(
+            company="Company B",
+            role="Business Analyst",
+            application_date=date.today(),
+            status="Interview",
+        )
+    )
+
+    summary = tracker.get_dashboard_summary(date.today())
+
+    assert summary == {
+        "total": 2,
+        "Applied": 1,
+        "Interview": 1,
+        "Offer": 0,
+        "Rejected": 0,
+        "follow_ups_due": 1,
+    }
+
+
+def test_get_required_input_accepts_value(monkeypatch):
+    monkeypatch.setattr("builtins.input", lambda _: " Project Manager ")
+
+    assert get_required_input("Role: ") == "Project Manager"
+
+
+def test_get_required_input_rejects_empty_value(monkeypatch, capsys):
+    monkeypatch.setattr("builtins.input", lambda _: "   ")
+
+    assert get_required_input("Role: ") is None
+    assert "This field cannot be empty." in capsys.readouterr().out
+
+
+def test_get_application_number_accepts_valid_number(monkeypatch):
+    monkeypatch.setattr("builtins.input", lambda _: "2")
+
+    assert get_application_number("Choose: ", 3) == 2
+
+
+def test_get_application_number_rejects_invalid_text(monkeypatch, capsys):
+    monkeypatch.setattr("builtins.input", lambda _: "abc")
+
+    assert get_application_number("Choose: ", 3) is None
+    assert "Please enter a valid number." in capsys.readouterr().out
+
+
+def test_get_application_number_rejects_number_out_of_range(monkeypatch, capsys):
+    monkeypatch.setattr("builtins.input", lambda _: "4")
+
+    assert get_application_number("Choose: ", 3) is None
+    assert "between 1 and 3" in capsys.readouterr().out
+
+
+def test_get_status_choice_accepts_valid_status(monkeypatch):
+    monkeypatch.setattr("builtins.input", lambda _: "2")
+
+    statuses = ["Applied", "Interview", "Offer", "Rejected"]
+
+    assert get_status_choice(statuses) == "Interview"
+
+
+def test_get_status_choice_rejects_invalid_text(monkeypatch, capsys):
+    monkeypatch.setattr("builtins.input", lambda _: "abc")
+
+    statuses = ["Applied", "Interview", "Offer", "Rejected"]
+
+    assert get_status_choice(statuses) is None
+    assert "Please enter a valid number." in capsys.readouterr().out
+
+
+def test_get_status_choice_rejects_out_of_range(monkeypatch, capsys):
+    monkeypatch.setattr("builtins.input", lambda _: "5")
+
+    statuses = ["Applied", "Interview", "Offer", "Rejected"]
+
+    assert get_status_choice(statuses) is None
+    assert "between 1 and 4" in capsys.readouterr().out

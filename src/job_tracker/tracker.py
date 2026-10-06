@@ -25,6 +25,20 @@ class JobTracker:
     def get_applications_by_status(self, status: str) -> list[JobApplication]:
         return [application for application in self.applications if application.status == status]
 
+    def get_status_counts(self) -> dict[str, int]:
+        statuses = ["Applied", "Interview", "Offer", "Rejected"]
+
+        return {status: len(self.get_applications_by_status(status)) for status in statuses}
+
+    def get_dashboard_summary(self, current_date: date) -> dict[str, int]:
+        status_counts = self.get_status_counts()
+
+        return {
+            "total": len(self.applications),
+            **status_counts,
+            "follow_ups_due": len(self.get_follow_ups_due(current_date)),
+        }
+
     def search_applications(self, search_term: str) -> list[JobApplication]:
         search_term = search_term.lower()
 
