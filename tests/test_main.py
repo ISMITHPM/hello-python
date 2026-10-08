@@ -622,3 +622,55 @@ def test_update_application_can_clear_notes(tmp_path):
     application = tracker.get_applications()[0]
 
     assert application.notes == ""
+
+
+def test_application_priority_defaults_to_medium(tmp_path):
+    tracker = JobTracker(tmp_path / "applications.json")
+
+    tracker.add_application(
+        JobApplication(
+            company="Company A",
+            role="Project Manager",
+            application_date=date.today(),
+        )
+    )
+
+    application = tracker.get_applications()[0]
+
+    assert application.priority == "Medium"
+
+
+def test_application_priority_is_saved_and_loaded(tmp_path):
+    filename = tmp_path / "applications.json"
+
+    tracker = JobTracker(filename)
+
+    tracker.add_application(
+        JobApplication(
+            company="Company A",
+            role="Project Manager",
+            application_date=date.today(),
+            priority="High",
+        )
+    )
+
+    reloaded_tracker = JobTracker(filename)
+    application = reloaded_tracker.get_applications()[0]
+
+    assert application.priority == "High"
+
+
+def test_application_priority_can_be_low(tmp_path):
+    tracker = JobTracker(tmp_path / "applications.json")
+
+    tracker.add_application(
+        JobApplication(
+            company="Company B",
+            role="Business Analyst",
+            application_date=date.today(),
+            priority="Low",
+        )
+    )
+
+    application = tracker.get_applications()[0]
+    assert application.priority == "Low"

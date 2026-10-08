@@ -51,6 +51,27 @@ def get_status_choice(statuses: list[str]) -> str | None:
     return statuses[number - 1]
 
 
+def get_priority_choice() -> str | None:
+    priorities = ["High", "Medium", "Low"]
+
+    for index, priority in enumerate(priorities, start=1):
+        print(f"{index}. {priority}")
+
+    value = input("Choose a priority: ").strip()
+
+    try:
+        number = int(value)
+    except ValueError:
+        print("Please enter a valid number.")
+        return None
+
+    if number < 1 or number > len(priorities):
+        print(f"Please enter a number between 1 and {len(priorities)}.")
+        return None
+
+    return priorities[number - 1]
+
+
 def add_application(tracker: JobTracker) -> None:
     company = get_required_input("Company: ")
 
@@ -75,12 +96,19 @@ def add_application(tracker: JobTracker) -> None:
 
     notes = input("Notes (optional): ").strip()
 
+    print("Priority:")
+    priority = get_priority_choice()
+
+    if priority is None:
+        return
+
     application = JobApplication(
         company=company,
         role=role,
         application_date=date.today(),
         follow_up_date=follow_up_date,
         notes=notes,
+        priority=priority,
     )
 
     tracker.add_application(application)
@@ -116,6 +144,8 @@ def list_applications(tracker: JobTracker) -> None:
         )
         if application.notes:
             print(f"   Notes: {application.notes}")
+
+        print(f"   Priority: {application.priority}")
 
 
 def update_status(tracker: JobTracker) -> None:
@@ -197,16 +227,19 @@ def edit_application(tracker: JobTracker) -> None:
                 return
 
     current_notes = application.notes or "none"
-
     notes_input = input(f"Notes [{current_notes}] (type 'none' to clear): ").strip()
-
     new_notes = application.notes
-
     if notes_input:
         if notes_input.lower() == "none":
             new_notes = ""
         else:
             new_notes = notes_input
+
+    current_priority = application.priority or "Low"
+    priority_input = input(f"Priority [{current_priority}] (type High. Medium or Low): ").strip()
+    new_priority = application.priority
+    if priority_input:
+        new_priority = priority_input
 
     tracker.update_application(
         number,
@@ -214,6 +247,7 @@ def edit_application(tracker: JobTracker) -> None:
         new_role,
         new_follow_up_date,
         new_notes,
+        new_priority,
     )
 
     print("Application updated.")

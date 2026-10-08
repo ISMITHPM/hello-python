@@ -10,3 +10,4 @@ class JobApplication:
     status: str = "Applied"
     follow_up_date: date | None = None
     notes: str = ""
+    priority: str = "Low"
