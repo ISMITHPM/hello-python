@@ -42,7 +42,7 @@ def load_applications(filename: Path) -> list[JobApplication]:
                 date.fromisoformat(item["follow_up_date"]) if item.get("follow_up_date") else None
             ),
             notes=item.get("notes", ""),
-            priority=item.get("priority", "Low"),
+            priority=item.get("priority", "Medium"),
         )
         for item in data
     ]

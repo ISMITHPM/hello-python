@@ -674,3 +674,28 @@ def test_application_priority_can_be_low(tmp_path):
 
     application = tracker.get_applications()[0]
     assert application.priority == "Low"
+
+
+def test_update_application_priority(tmp_path):
+    tracker = JobTracker(tmp_path / "applications.json")
+
+    tracker.add_application(
+        JobApplication(
+            company="Company A",
+            role="Project Manager",
+            application_date=date.today(),
+            priority="Medium",
+        )
+    )
+
+    tracker.update_application(
+        1,
+        "Company A",
+        "Project Manager",
+        None,
+        "",
+    )
+
+    application = tracker.get_applications()[0]
+
+    assert application.priority == "Low"
