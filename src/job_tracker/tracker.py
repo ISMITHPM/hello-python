@@ -25,6 +25,19 @@ class JobTracker:
     def get_applications_by_status(self, status: str) -> list[JobApplication]:
         return [application for application in self.applications if application.status == status]
 
+    def get_applications_by_priority(self, priority: str) -> list[JobApplication]:
+        return [
+            application for application in self.applications if application.priority == priority
+        ]
+
+    def get_applications_sorted_by_priority(self) -> list[JobApplication]:
+        priority_order = {"High": 0, "Medium": 1, "Low": 2}
+
+        return sorted(
+            self.applications,
+            key=lambda application: priority_order.get(application.priority, 1),
+        )
+
     def get_status_counts(self) -> dict[str, int]:
         statuses = ["Applied", "Interview", "Offer", "Rejected"]
 

@@ -699,3 +699,68 @@ def test_update_application_priority(tmp_path):
     application = tracker.get_applications()[0]
 
     assert application.priority == "Low"
+
+
+def test_get_applications_by_priority(tmp_path):
+    tracker = JobTracker(tmp_path / "applications.json")
+
+    tracker.add_application(
+        JobApplication(
+            company="Company A",
+            role="Project Manager",
+            application_date=date.today(),
+            priority="High",
+        )
+    )
+    tracker.add_application(
+        JobApplication(
+            company="Company B",
+            role="Business Analyst",
+            application_date=date.today(),
+            priority="Low",
+        )
+    )
+    tracker.add_application(
+        JobApplication(
+            company="Company C",
+            role="Project Manager",
+            application_date=date.today(),
+            priority="High",
+        )
+    )
+
+    high_priority = tracker.get_applications_by_priority("High")
+
+    assert len(high_priority) == 2
+    assert all(application.priority == "High" for application in high_priority)
+
+
+def test_get_applications_sorted_by_priority(tmp_path):
+    tracker = JobTracker(tmp_path / "applications.json")
+
+    for company, priority in [
+        ("Company A", "Low"),
+        ("Company B", "High"),
+        ("Company C", "Medium"),
+    ]:
+        tracker.add_application(
+            JobApplication(
+                company=company,
+                role="Project Manager",
+                application_date=date.today(),
+                priority=priority,
+            )
+        )
+
+    sorted_applications = tracker.get_applications_sorted_by_priority()
+
+    assert [application.priority for application in sorted_applications] == [
+        "High",
+        "Medium",
+        "Low",
+    ]
+    assert [application.company for application in tracker.get_applications()] == [
+        "Company A",
+        "Company B",
+        "Company C",
+    ]

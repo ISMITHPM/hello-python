@@ -300,6 +300,43 @@ def filter_applications(tracker: JobTracker) -> None:
         )
 
 
+def filter_by_priority(tracker: JobTracker) -> None:
+    priority = get_priority_choice()
+
+    if priority is None:
+        return
+
+    applications = tracker.get_applications_by_priority(priority)
+
+    if not applications:
+        print(f"No {priority.lower()}-priority applications found.")
+        return
+
+    print(f"\n{priority} Priority Applications")
+    print("=" * 40)
+
+    for index, application in enumerate(applications, start=1):
+        print(f"{index}. {application.company} - {application.role}")
+        print(f"   Status: {application.status}")
+        print(f"   Priority: {application.priority}")
+
+
+def list_applications_by_priority(tracker: JobTracker) -> None:
+    applications = tracker.get_applications_sorted_by_priority()
+
+    if not applications:
+        print("No applications found.")
+        return
+
+    print("\nApplications Sorted by Priority")
+    print("=" * 40)
+
+    for index, application in enumerate(applications, start=1):
+        print(f"{index}. {application.company} - {application.role}")
+        print(f"   Status: {application.status}")
+        print(f"   Priority: {application.priority}")
+
+
 def search_applications(tracker: JobTracker) -> None:
     search_term = input("Search company or role: ").strip()
 
@@ -391,12 +428,14 @@ def run() -> None:
         print("  4. Edit application")
         print("  5. Filter applications")
         print("  6. Search applications")
+        print("  7. Filter by priority")
+        print("  8. List by priority")
 
         print("\nFollow-ups")
-        print("  7. Follow-ups due")
+        print("  9. Follow-ups due")
 
         print("\nReports")
-        print("  8. Dashboard")
+        print("  10. Dashboard")
 
         print("\n  0. Exit")
 
@@ -417,14 +456,18 @@ def run() -> None:
         elif choice == "6":
             search_applications(tracker)
         elif choice == "7":
-            show_follow_ups_due(tracker)
+            filter_by_priority(tracker)
         elif choice == "8":
+            list_applications_by_priority(tracker)
+        elif choice == "9":
+            show_follow_ups_due(tracker)
+        elif choice == "10":
             show_dashboard(tracker)
         elif choice == "0":
             print("Goodbye!")
             break
         else:
-            print("Invalid option. Please choose 0-8.")
+            print("Invalid option. Please choose 0-10.")
 
 
 if __name__ == "__main__":
